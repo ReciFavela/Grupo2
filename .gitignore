@@ -1,0 +1,30 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# Data and Datasets
+# Ignoramos o conteúdo mas mantemos a pasta
+dataset/*
+!dataset/.gitkeep
+
+dados_processados/*
+!dados_processados/.gitkeep
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Arquivos do Sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos temporários/outros
+md.md
+*.log
