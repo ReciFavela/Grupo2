@@ -1,0 +1,6 @@
+pymongo==4.7.3
+influxdb-client==1.44.0
+Pillow==10.4.0
+numpy==1.26.4
+tqdm==4.66.4
+opencv-python-headless==4.10.0.84
