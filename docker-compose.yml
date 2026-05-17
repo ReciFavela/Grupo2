@@ -1,0 +1,66 @@
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: recifavela
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  influxdb:
+    image: influxdb:2.7
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: admin123
+      DOCKER_INFLUXDB_INIT_ORG: recifavela
+      DOCKER_INFLUXDB_INIT_BUCKET: plasticos
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: recifavela-token-dev
+    volumes:
+      - influx_data:/var/lib/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build: ./worker
+    restart: on-failure
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: recifavela
+      MONGO_COLLECTION: imagens
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: recifavela-token-dev
+      INFLUX_ORG: recifavela
+      INFLUX_BUCKET: plasticos
+      SOURCE_MODE: batch        # batch | camera
+      DATASET_PATH: /app/dataset
+      FRAME_DELAY: "0.1"
+      # CAMERA_DEVICE: "0"      # descomente ao usar câmera (índice ou rtsp://)
+      # CAMERA_CLASS: Plastico  # classe atribuída aos frames da câmera
+    volumes:
+      - ./dataset:/app/dataset:ro
+      # - /dev/video0:/dev/video0  # descomente para câmera USB
+    # devices:
+    #   - /dev/video0:/dev/video0
+
+volumes:
+  mongo_data:
+  influx_data:
